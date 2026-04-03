@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de inversión — Tortas y Cemitas</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f5f4f0;color:#1a1a1a;padding:2rem 1rem}
+  .container{max-width:680px;margin:0 auto}
+  h1{font-size:20px;font-weight:500;margin-bottom:1.5rem;color:#1a1a1a}
+  .total-card{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:baseline;justify-content:space-between}
+  .total-label{font-size:13px;color:#666}
+  .total-val{font-size:28px;font-weight:500;color:#1a1a1a}
+  .cat-header{display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;border-bottom:0.5px solid #ddd;margin-top:1.25rem}
+  .cat-name{font-size:12px;font-weight:500;color:#666;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+  .cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .cat-subtotal{font-size:13px;font-weight:500;color:#1a1a1a}
+  .row{display:grid;grid-template-columns:1fr 110px;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid #eee}
+  .row:last-child{border-bottom:none}
+  .row-name{font-size:14px;color:#1a1a1a}
+  .row-note{font-size:12px;color:#999;margin-top:2px}
+  .row-input-wrap{display:flex;align-items:center;gap:4px}
+  .peso{font-size:13px;color:#888}
+  input[type=number]{width:88px;padding:5px 8px;font-size:13px;border:0.5px solid #ccc;border-radius:8px;background:#fff;color:#1a1a1a;text-align:right}
+  input[type=number]:focus{outline:none;border-color:#888}
+  .reset-btn{margin-top:1.25rem;font-size:12px;color:#888;cursor:pointer;border:0.5px solid #ccc;border-radius:8px;padding:6px 14px;background:#fff}
+  .reset-btn:hover{background:#f0efe9}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Estimado de inversión inicial — Tortas y Cemitas</h1>
+  <div class="total-card">
+    <span class="total-label">Total inversión estimada (MXN)</span>
+    <span class="total-val" id="grand-total">$0</span>
+  </div>
+  <div id="content"></div>
+  <button class="reset-btn" onclick="resetAll()">Restablecer valores originales</button>
+</div>
+
+<script>
+const data = [
+  {
+    name:"Adecuaciones al local", color:"#378ADD",
+    items:[
+      {name:"Pintura y limpieza general", note:"20 m², trabajo básico", val:3500},
+      {name:"Instalación eléctrica básica", note:"toma trifásica plancha + iluminación", val:4500},
+      {name:"Ventilación / extractor de humo", note:"indispensable para plancha", val:5000},
+      {name:"Plomería / tarja", note:"si no tiene instalación de agua", val:3000},
+    ]
+  },
+  {
+    name:"Equipo de cocina", color:"#1D9E75",
+    items:[
+      {name:"Plancha de gas industrial", note:"60–80 cm, 2 quemadores", val:7000},
+      {name:"Freidora de gas (7–10 L)", note:"para papas o carnitas", val:5000},
+      {name:"Refrigerador comercial pequeño", note:"usado o económico", val:7000},
+      {name:"Licuadora industrial / olla arrocera", note:"salsas y frijoles", val:2500},
+    ]
+  },
+  {
+    name:"Mobiliario y mostrador", color:"#D85A30",
+    items:[
+      {name:"Mesa de trabajo acero inoxidable", note:"o tabla sanitaria", val:3500},
+      {name:"Mostrador / vitrina básica", note:"mdf o metálico", val:3000},
+      {name:"Estantes metálicos (3–4 piezas)", note:"almacén de insumos secos + utensilios", val:3500},
+    ]
+  },
+  {
+    name:"Utensilios y menaje", color:"#BA7517",
+    items:[
+      {name:"Cuchillos, tablas, espátulas, molcajetes", note:"", val:1800},
+      {name:"Contenedores, botes y recipientes", note:"para ingredientes", val:900},
+      {name:"Uniformes y EPP básico", note:"mandiles, gorros, guantes", val:700},
+    ]
+  },
+  {
+    name:"Capital de trabajo inicial", color:"#7F77DD",
+    items:[
+      {name:"Primer pedido de insumos", note:"pan, carnes, verduras, salsas", val:5500},
+      {name:"Empaques y bolsas (plataformas)", note:"cajas, charolas, servilletas", val:1100},
+      {name:"Gastos de alta (uso de suelo, etc.)", note:"trámites municipales Puebla", val:2500},
+      {name:"Contingencia operativa (2 semanas)", note:"renta, gas, imprevistos", val:6000},
+    ]
+  }
+];
+
+const defaults = data.map(c => c.items.map(i => i.val));
+
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-MX')}
+
+function recalc(){
+  let grand=0;
+  data.forEach((cat,ci)=>{
+    let sub=0;
+    cat.items.forEach((item,ii)=>{
+      const v=parseFloat(document.getElementById('inp-'+ci+'-'+ii).value)||0;
+      sub+=v;
+    });
+    grand+=sub;
+    document.getElementById('sub-'+ci).textContent=fmt(sub);
+  });
+  document.getElementById('grand-total').textContent=fmt(grand);
+}
+
+function resetAll(){
+  data.forEach((cat,ci)=>{
+    cat.items.forEach((item,ii)=>{
+      document.getElementById('inp-'+ci+'-'+ii).value=defaults[ci][ii];
+    });
+  });
+  recalc();
+}
+
+let html='';
+data.forEach((cat,ci)=>{
+  html+=`<div class="cat-header">
+    <span class="cat-name"><span class="cat-dot" style="background:${cat.color}"></span>${cat.name}</span>
+    <span class="cat-subtotal" id="sub-${ci}">$0</span>
+  </div>`;
+  cat.items.forEach((item,ii)=>{
+    html+=`<div class="row">
+      <div><div class="row-name">${item.name}</div>${item.note?`<div class="row-note">${item.note}</div>`:''}</div>
+      <div class="row-input-wrap">
+        <span class="peso">$</span>
+        <input type="number" id="inp-${ci}-${ii}" value="${item.val}" min="0" step="100" oninput="recalc()">
+      </div>
+    </div>`;
+  });
+});
+document.getElementById('content').innerHTML=html;
+recalc();
+</script>
+</body>
+</html>
